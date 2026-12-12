@@ -80,7 +80,8 @@ float shadowTerm() {
 
 void main() {
     vec3 alb = uAlbedo;
-    if (uHasTex == 1) alb *= texture(uAlbedoTex, vUv).rgb;
+    // Albedo textures are sRGB-encoded: decode to linear before lighting.
+    if (uHasTex == 1) alb *= pow(texture(uAlbedoTex, vUv).rgb, vec3(2.2));
     vec3 n = normalize(vNormal);
     vec3 v = normalize(uCamPos - vWorld);
     float ndl = max(dot(n, uSunDir), 0.0);
