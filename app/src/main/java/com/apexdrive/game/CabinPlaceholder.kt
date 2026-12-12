@@ -19,7 +19,7 @@ object CabinPlaceholder {
             Mat4.identity()
         )
 
-        // Wheel lies in its own XY plane. Spokes are part of the same mesh so they spin with it.
+        // Wheel lies in its own XY plane. Spokes are in the same mesh so they spin with it.
         val wheelMb = MeshBuilder()
         wheelMb.torus(0f, 0f, 0f, 0.18f, 0.018f, 32, 12)
         wheelMb.box(0f, 0f, 0f, 0.34f, 0.025f, 0.02f)
@@ -34,6 +34,6 @@ object CabinPlaceholder {
             Mat4.translation(-0.35f, 0.95f, -0.35f),
             Mat4.rotationX(-0.45f)
         )
-        return CarRig(listOf(cabin, wheel), wheelBase, wheel)
+        return CarRig(listOf(cabin), listOf(wheel), wheelBase)
     }
 }
