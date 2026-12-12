@@ -3,8 +3,6 @@ package com.apexdrive.game
 import android.content.Context
 import com.apexdrive.render.Camera
 import com.apexdrive.render.Drawable
-import kotlin.math.cos
-import kotlin.math.sin
 
 /** Scene state. Owns no GL objects until createGpuResources() runs on the GL thread. */
 class GameWorld(@Suppress("unused") private val context: Context) {
@@ -14,29 +12,21 @@ class GameWorld(@Suppress("unused") private val context: Context) {
     val shadowCenter = floatArrayOf(0f, 0f, -30f)
     val input = TouchInput()
     val vehicle = Vehicle()
+    private lateinit var rig: CarRig
 
     fun createGpuResources() {
         drawables.addAll(PlaceholderTrack.build())
+        rig = CabinPlaceholder.createRig()
+        drawables.addAll(rig.parts.map { it.drawable })
     }
 
     fun update(dt: Float) {
         vehicle.update(dt, input)
+        rig.update(dt, vehicle)
+        rig.placeCamera(camera)
 
-        val cx = vehicle.x
-        val cz = vehicle.z
-        val fx = sin(vehicle.heading)
-        val fz = -cos(vehicle.heading)
-
-        // Temporary chase camera. Replaced by the in-cabin camera in the cabin step.
-        camera.eye[0] = cx - fx * 7f
-        camera.eye[1] = 3f
-        camera.eye[2] = cz - fz * 7f
-        camera.target[0] = cx + fx * 8f
-        camera.target[1] = 1f
-        camera.target[2] = cz + fz * 8f
-
-        shadowCenter[0] = cx
+        shadowCenter[0] = vehicle.x
         shadowCenter[1] = 0f
-        shadowCenter[2] = cz
+        shadowCenter[2] = vehicle.z
     }
 }
